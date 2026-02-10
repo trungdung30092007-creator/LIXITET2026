@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucky Box Tết - Lì Xì May Mắn</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #fdf6e3 0%, #fce8d5 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #b33939;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Admin Panel (chỉ hiện khi là Phạm Trung Dũng) */
+        .admin-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .admin-panel.active {
+            display: block;
+        }
+        
+        .admin-toggle {
+            background: linear-gradient(to right, #2c3e50, #34495e);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .admin-toggle:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .admin-panel-content {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 400px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .admin-panel-content.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+        
+        .admin-section {
+            margin-bottom: 20px;
+        }
+        
+        .admin-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .stat-box .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .stat-box .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .wishes-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .wish-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 10px;
+        }
+        
+        .wish-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .wish-user {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .wish-text {
+            color: #555;
+            font-size: 0.9rem;
+        }
+        
+        .wish-meta {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        /* Login Screen */
+        .login-screen {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 500px;
+            margin: 50px auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .login-screen h2 {
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+        
+        .login-screen p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #f39c12;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .login-input:focus {
+            outline: none;
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+        }
+        
+        .login-btn {
+            background: linear-gradient(to right, #e74c3c, #f39c12);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(231, 76, 60, 0.3);
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: none;
+        }
+        
+        .main-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0 30px;
+        }
+        
+        .title {
+            font-size: 2.8rem;
+            color: #e74c3c;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .title:after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 3px;
+            background: linear-gradient(to right, #e74c3c, #f39c12);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #d35400;
+            max-width: 800px;
+            margin: 20px auto;
+            line-height: 1.6;
+        }
+        
+        .user-info {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 500px;
+            text-align: center;
+            border: 2px solid #f39c12;
+            position: relative;
+        }
+        
+        .user-role {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            background: #e74c3c;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .user-role.admin {
+            background: #2c3e50;
+            display: block;
+        }
+        
+        .user-info span {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        .wish-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px auto;
+            max-width: 800px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #e74c3c;
+        }
+        
+        .wish-section h3 {
+            color: #e74c3c;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .wish-section h3 i {
+            color: #f39c12;
+        }
+        
+        .wish-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #f39c12;
+            border-radius: 10px;
+            font-size: 1rem;
+            resize: vertical;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+        
+        .wish-input:focus {
+            outline: none;
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+        }
+        
+        .char-count {
+            text-align: right;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .char-count.warning {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .char-count.success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(to right, #e74c3c, #f39c12);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(231, 76, 60, 0.3);
+        }
+        
+        .submit-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .random-notice {
+            text-align: center;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 10px;
+            background: rgba(231, 76, 60, 0.1);
+            border-radius: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .random-notice i {
+            margin-right: 10px;
+            animation: spin 4s linear infinite;
+        }
+        
+        .lucky-boxes {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin: 40px 0;
+            display: none;
+        }
+        
+        .lucky-boxes.active {
+            display: flex;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .box {
+            width: 150px;
+            height: 180px;
+            perspective: 1000px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .box:hover {
+            transform: translateY(-5px);
+        }
+        
+        .box.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .box.disabled:hover {
+            transform: none;
+        }
+        
+        .box-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+        
+        .box.flipped .box-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .box-front, .box-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .box-front {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            color: white;
+            border: 5px solid #f1c40f;
+        }
+        
+        .box-front i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .box-front .box-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .box-front .box-label {
+            font-size: 0.9rem;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .box-back {
+            background: linear-gradient(145deg, #f1c40f, #f39c12);
+            color: #b33939;
+            transform: rotateY(180deg);
+            border: 5px solid #e74c3c;
+        }
+        
+        .box-back .prize-amount {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        .box-back .prize-label {
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .qr-button {
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .qr-button:hover {
+            background: #c0392b;
+        }
+        
+        .qr-section {
+            text-align: center;
+            margin-top: 40px;
+            padding: 30px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            display: none;
+        }
+        
+        .qr-section.active {
+            display: block;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .qr-title {
+            font-size: 1.8rem;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+        
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            background-color: #f8f8f8;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 2px dashed #e74c3c;
+        }
+        
+        .qr-placeholder {
+            font-size: 5rem;
+            color: #333;
+        }
+        
+        .qr-instruction {
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .qr-note {
+            margin-top: 20px;
+            font-style: italic;
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        .message {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 1.2rem;
+            color: #d35400;
+            min-height: 30px;
+        }
+        
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .instructions h3 {
+            color: #e74c3c;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            color: #555;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .firework {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(231, 76, 60, 0.3);
+            color: #d35400;
+            font-size: 0.9rem;
+        }
+        
+        .already-opened {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 15px;
+            max-width: 600px;
+            margin: 50px auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .already-opened.active {
+            display: block;
+        }
+        
+        .already-opened h2 {
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+        
+        .already-opened p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @media (max-width: 768px) {
+            .admin-panel-content {
+                width: 300px;
+                right: -50px;
+            }
+            
+            .box {
+                width: 130px;
+                height: 160px;
+            }
+            
+            .title {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+                padding: 0 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .admin-panel-content {
+                width: 280px;
+                right: -80px;
+            }
+            
+            .box {
+                width: 100px;
+                height: 130px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Panel (chỉ hiện nếu là Phạm Trung Dũng) -->
+    <div class="admin-panel" id="adminPanel">
+        <button class="admin-toggle" id="adminToggle">
+            <i class="fas fa-user-shield"></i> Admin Panel
+        </button>
+        <div class="admin-panel-content" id="adminPanelContent">
+            <div class="admin-section">
+                <h3><i class="fas fa-chart-bar"></i> Thống kê</h3>
+                <div class="admin-stats">
+                    <div class="stat-box">
+                        <div class="stat-value" id="totalUsers">0</div>
+                        <div class="stat-label">Tổng người tham gia</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="totalWishes">0</div>
+                        <div class="stat-label">Lời chúc đã gửi</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="boxesOpened">0</div>
+                        <div class="stat-label">Hộp đã mở</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="totalMoney">0 VND</div>
+                        <div class="stat-label">Tổng tiền đã tặng</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="admin-section">
+                <h3><i class="fas fa-comments"></i> Lời chúc mới nhất</h3>
+                <div class="wishes-list" id="wishesList">
+                    <!-- Lời chúc sẽ được thêm bằng JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <h2><i class="fas fa-user-circle"></i> Đăng nhập</h2>
+        <p>Vui lòng nhập họ và tên của bạn để tham gia chương trình lì xì may mắn.</p>
+        <input type="text" id="userName" class="login-input" placeholder="Nhập họ và tên của bạn">
+        <button class="login-btn" onclick="loginUser()">Bắt đầu tham gia</button>
+    </div>
+
+    <!-- Already Opened Screen -->
+    <div class="already-opened" id="alreadyOpenedScreen">
+        <h2><i class="fas fa-gift"></i> Bạn đã tham gia rồi!</h2>
+        <p>Mỗi người chỉ được tham gia chương trình lì xì may mắn một lần.</p>
+        <p>Bạn đã nhận được: <strong id="previousPrize">0 VND</strong></p>
+        <p>Cảm ơn bạn đã tham gia chương trình!</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <header>
+            <h1 class="title">LUCKY BOX TẾT</h1>
+            <p class="subtitle">Chào mừng năm mới! Gửi lời chúc Tết ý nghĩa để mở hộp may mắn và nhận lì xì từ 1k đến 100k VND!</p>
+        </header>
+        
+        <div class="user-info">
+            <div class="user-role" id="userRole">Người tham gia</div>
+            <i class="fas fa-user"></i> Xin chào: <span id="currentUserName">Người dùng</span>
+            | <i class="fas fa-clock"></i> Thời gian: <span id="currentTime">--:--</span>
+        </div>
+        
+        <div class="random-notice">
+            <i class="fas fa-random"></i> Các bao lì xì được SẮP XẾP NGẪU NHIÊN mỗi lần tham gia!
+        </div>
+        
+        <div class="wish-section">
+            <h3><i class="fas fa-comment-alt"></i> Lời chúc Tết của bạn</h3>
+            <textarea 
+                id="wishInput" 
+                class="wish-input" 
+                placeholder="Hãy viết lời chúc Tết thật ý nghĩa (ít nhất 100 ký tự)... Chúc mừng năm mới, an khang thịnh vượng, vạn sự như ý!"
+                maxlength="500"></textarea>
+            <div id="charCount" class="char-count">0/100 ký tự</div>
+            <button id="submitWish" class="submit-btn" disabled>
+                <i class="fas fa-paper-plane"></i> Gửi lời chúc và mở hộp may mắn
+            </button>
+            
+            <div id="wishPreview" class="wish-preview">
+                <h4><i class="fas fa-heart"></i> Lời chúc của bạn:</h4>
+                <p id="wishText"></p>
+            </div>
+        </div>
+        
+        <div class="lucky-boxes" id="luckyBoxes">
+            <!-- Các hộp sẽ được tạo và random bằng JavaScript -->
+        </div>
+        
+        <div class="message" id="message">
+            Hãy gửi lời chúc Tết trên 100 ký tự để mở hộp may mắn!
+        </div>
+        
+        <div class="qr-section" id="qrSection">
+            <h2 class="qr-title">Quét mã QR để nhận tiền</h2>
+            <div class="qr-code" id="qrCode">
+                <div class="qr-placeholder">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <div id="prizeText" class="prize-label"></div>
+            </div>
+            <p class="qr-instruction">Sử dụng ứng dụng ngân hàng hoặc ví điện tử để quét mã QR và nhận tiền</p>
+            <p class="qr-note">Mã QR này có giá trị trong vòng 24 giờ</p>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> Hướng dẫn</h3>
+            <ol>
+                <li><strong>Bước 1:</strong> Đăng nhập bằng họ tên thật</li>
+                <li><strong>Bước 2:</strong> Viết lời chúc Tết (ít nhất 100 ký tự)</li>
+                <li><strong>Bước 3:</strong> Gửi lời chúc để hiện các hộp may mắn</li>
+                <li><strong>Bước 4:</strong> Chọn MỘT hộp may mắn (vị trí random)</li>
+                <li><strong>Bước 5:</strong> Nhấn nút QR code để nhận tiền</li>
+                <li><strong>Lưu ý:</strong> Mỗi người chỉ được tham gia 1 lần duy nhất</li>
+            </ol>
+        </div>
+        
+        <footer>
+            <p>Chúc bạn một năm mới An Khang Thịnh Vượng - Vạn Sự Như Ý!</p>
+            <p>© 2023 Lucky Box Tết - Ứng dụng lì xì may mắn</p>
+        </footer>
+    </div>
+
+    <script>
+        // Dữ liệu các bao lì xì
+        const prizes = [
+            { amount: "1.000", label: "Một nghìn đồng", value: 1000 },
+            { amount: "2.000", label: "Hai nghìn đồng", value: 2000 },
+            { amount: "5.000", label: "Năm nghìn đồng", value: 5000 },
+            { amount: "10.000", label: "Mười nghìn đồng", value: 10000 },
+            { amount: "20.000", label: "Hai mươi nghìn đồng", value: 20000 },
+            { amount: "50.000", label: "Năm mươi nghìn đồng", value: 50000 },
+            { amount: "100.000", label: "Một trăm nghìn đồng", value: 100000 }
+        ];
+        
+        // Màu sắc cho các hộp
+        const boxColors = ["#FF6B6B", "#4ECDC4", "#FFD166", "#06D6A0", "#118AB2", "#9D4EDD", "#FF9E00"];
+        
+        // Tên admin (chỉ Phạm Trung Dũng)
+        const ADMIN_NAMES = ["Phạm Trung Dũng", "Pham Trung Dung", "Trung Dũng", "Dũng Phạm"];
+        
+        // Trạng thái ứng dụng
+        let selectedBox = null;
+        let hasOpenedBox = false;
+        let openedBoxIndex = -1;
+        let userWish = "";
+        let wishSubmitted = false;
+        let currentUser = null;
+        let userIP = null;
+        let randomizedPrizes = [];
+        let isAdmin = false;
+        
+        // Lưu trữ dữ liệu
+        let allUsers = JSON.parse(localStorage.getItem('tetLuckyBox_users')) || [];
+        let allWishes = JSON.parse(localStorage.getItem('tetLuckyBox_wishes')) || [];
+        let participatedUsers = JSON.parse(localStorage.getItem('participatedUsers')) || [];
+        
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const mainContent = document.getElementById('mainContent');
+        const alreadyOpenedScreen = document.getElementById('alreadyOpenedScreen');
+        const adminPanel = document.getElementById('adminPanel');
+        const adminToggle = document.getElementById('adminToggle');
+        const adminPanelContent = document.getElementById('adminPanelContent');
+        const currentUserName = document.getElementById('currentUserName');
+        const currentTime = document.getElementById('currentTime');
+        const userRole = document.getElementById('userRole');
+        const wishInput = document.getElementById('wishInput');
+        const charCount = document.getElementById('charCount');
+        const submitWishBtn = document.getElementById('submitWish');
+        const wishPreview = document.getElementById('wishPreview');
+        const wishText = document.getElementById('wishText');
+        const luckyBoxes = document.getElementById('luckyBoxes');
+        const message = document.getElementById('message');
+        const previousPrize = document.getElementById('previousPrize');
+        
+        // Hàm lấy IP (giả lập)
+        function getUserIP() {
+            const savedIP = localStorage.getItem('userIP');
+            if (savedIP) return savedIP;
+            
+            const fakeIP = `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+            localStorage.setItem('userIP', fakeIP);
+            return fakeIP;
+        }
+        
+        // Random vị trí các bao lì xì
+        function randomizePrizes() {
+            randomizedPrizes = [...prizes];
+            
+            // Trộn ngẫu nhiên
+            for (let i = randomizedPrizes.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [randomizedPrizes[i], randomizedPrizes[j]] = [randomizedPrizes[j], randomizedPrizes[i]];
+            }
+        }
+        
+        // Kiểm tra xem user đã tham gia chưa (theo IP)
+        function checkIfUserAlreadyParticipated() {
+            userIP = getUserIP();
+            return participatedUsers.find(user => user.ip === userIP);
+        }
+        
+        // Kiểm tra tên admin
+        function checkIfAdmin(userName) {
+            const normalizedUserName = userName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            
+            return ADMIN_NAMES.some(adminName => {
+                const normalizedAdminName = adminName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                return normalizedUserName.includes(normalizedAdminName) || 
+                       normalizedAdminName.includes(normalizedUserName);
+            });
+        }
+        
+        // Khởi tạo trang web
+        function initializeApp() {
+            userIP = getUserIP();
+            const existingUser = checkIfUserAlreadyParticipated();
+            
+            if (existingUser) {
+                showAlreadyOpenedScreen(existingUser);
+            } else {
+                loginScreen.classList.add('active');
+            }
+            
+            randomizePrizes();
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // Sự kiện cho admin toggle
+            adminToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                adminPanelContent.classList.toggle('active');
+            });
+            
+            // Đóng admin panel khi click ra ngoài
+            document.addEventListener('click', function() {
+                adminPanelContent.classList.remove('active');
+            });
+        }
+        
+        // Hiển thị màn hình đã tham gia
+        function showAlreadyOpenedScreen(userData) {
+            loginScreen.classList.remove('active');
+            mainContent.classList.remove('active');
+            alreadyOpenedScreen.classList.add('active');
+            
+            previousPrize.textContent = userData.prize || "0 VND";
+        }
+        
+        // Đăng nhập user
+        function loginUser() {
+            const userName = document.getElementById('userName').value.trim();
+            
+            if (!userName) {
+                alert("Vui lòng nhập họ và tên!");
+                return;
+            }
+            
+            // Kiểm tra nếu là admin
+            if (checkIfAdmin(userName)) {
+                isAdmin = true;
+                adminPanel.classList.add('active');
+                userRole.textContent = "ADMIN";
+                userRole.classList.add('admin');
+            }
+            
+            // Lưu user
+            currentUser = {
+                name: userName,
+                ip: userIP,
+                time: new Date().toISOString(),
+                isAdmin: isAdmin
+            };
+            
+            allUsers.push(currentUser);
+            localStorage.setItem('tetLuckyBox_users', JSON.stringify(allUsers));
+            
+            // Chuyển đến màn hình chính
+            loginScreen.classList.remove('active');
+            mainContent.classList.add('active');
+            currentUserName.textContent = userName;
+            
+            // Theo dõi số ký tự lời chúc
+            wishInput.addEventListener('input', function() {
+                const length = this.value.length;
+                charCount.textContent = `${length}/100 ký tự`;
+                
+                if (length < 100) {
+                    charCount.className = 'char-count warning';
+                    submitWishBtn.disabled = true;
+                } else {
+                    charCount.className = 'char-count success';
+                    submitWishBtn.disabled = false;
+                }
+            });
+            
+            // Cập nhật admin panel nếu là admin
+            if (isAdmin) {
+                updateAdminPanel();
+            }
+        }
+        
+        // Xử lý gửi lời chúc
+        function submitWish() {
+            userWish = wishInput.value.trim();
+            
+            if (userWish.length < 100) {
+                message.textContent = "Lời chúc phải có ít nhất 100 ký tự!";
+                message.style.color = "#e74c3c";
+                return;
+            }
+            
+            wishSubmitted = true;
+            
+            // Lưu lời chúc
+            const wishData = {
+                userName: currentUser.name,
+                userIP: userIP,
+                wish: userWish,
+                time: new Date().toISOString()
+            };
+            
+            allWishes.push(wishData);
+            localStorage.setItem('tetLuckyBox_wishes', JSON.stringify(allWishes));
+            
+            // Hiển thị lời chúc
+            wishText.textContent = userWish;
+            wishPreview.classList.add('active');
+            
+            // Vô hiệu hóa phần nhập lời chúc
+            wishInput.disabled = true;
+            submitWishBtn.disabled = true;
+            submitWishBtn.innerHTML = '<i class="fas fa-check"></i> Đã gửi lời chúc';
+            
+            // Hiển thị các hộp may mắn (đã random)
+            luckyBoxes.classList.add('active');
+            message.textContent = "Lời chúc của bạn thật ý nghĩa! Bây giờ hãy chọn MỘT hộp may mắn để mở.";
+            message.style.color = "#27ae60";
+            
+            // Cuộn đến phần hộp may mắn
+            luckyBoxes.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Khởi tạo các hộp với vị trí random
+            initializeBoxes();
+            
+            // Cập nhật admin panel nếu là admin
+            if (isAdmin) {
+                updateAdminPanel();
+            }
+        }
+        
+        // Gán hàm submitWish cho button
+        document.getElementById('submitWish').onclick = submitWish;
+        
+        // Khởi tạo các hộp với prizes đã random
+        function initializeBoxes() {
+            const boxesContainer = document.getElementById('luckyBoxes');
+            boxesContainer.innerHTML = '';
+            
+            randomizedPrizes.forEach((prize, index) => {
+                const boxElement = document.createElement('div');
+                boxElement.className = 'box';
+                boxElement.id = `box-${index}`;
+                
+                boxElement.innerHTML = `
+                    <div class="box-inner">
+                        <div class="box-front">
+                            <i class="fas fa-gift"></i>
+                            <div class="box-number">${index + 1}</div>
+                            <div class="box-label">Hộp may mắn</div>
+                        </div>
+                        <div class="box-back" style="background: linear-gradient(145deg, ${boxColors[index]}, ${darkenColor(boxColors[index], 20)});">
+                            <div class="prize-amount">${prize.amount} VND</div>
+                            <div class="prize-label">${prize.label}</div>
+                            <button class="qr-button" onclick="showQRCode(${index})">
+                                <i class="fas fa-qrcode"></i> Mã QR nhận tiền
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                boxElement.addEventListener('click', () => openBox(index));
+                boxesContainer.appendChild(boxElement);
+            });
+        }
+        
+        // Mở hộp
+        function openBox(index) {
+            if (!wishSubmitted) {
+                message.textContent = "Vui lòng gửi lời chúc trước khi mở hộp!";
+                message.style.color = "#e74c3c";
+                return;
+            }
+            
+            if (hasOpenedBox) {
+                message.textContent = "Bạn đã mở hộp rồi! Mỗi người chỉ được mở MỘT hộp.";
+                message.style.color = "#e74c3c";
+                return;
+            }
+            
+            const boxElement = document.getElementById(`box-${index}`);
+            boxElement.classList.add('flipped');
+            
+            // Lưu thông tin user đã mở hộp
+            const selectedPrize = randomizedPrizes[index];
+            currentUser.prize = selectedPrize.amount + " VND";
+            currentUser.prizeValue = selectedPrize.value;
+            currentUser.boxOpenedTime = new Date().toISOString();
+            
+            // Lưu vào danh sách đã tham gia
+            participatedUsers.push({
+                ip: userIP,
+                name: currentUser.name,
+                prize: currentUser.prize,
+                time: currentUser.boxOpenedTime
+            });
+            localStorage.setItem('participatedUsers', JSON.stringify(participatedUsers));
+            
+            // Cập nhật trạng thái
+            hasOpenedBox = true;
+            openedBoxIndex = index;
+            selectedBox = selectedPrize;
+            
+            // Hiển thị thông báo
+            message.innerHTML = `<i class="fas fa-gift"></i> Chúc mừng! Bạn đã nhận được <strong>${selectedPrize.label}</strong>. Nhấn vào nút "Mã QR nhận tiền" để quét nhận tiền.`;
+            message.style.color = "#27ae60";
+            
+            // Tạo hiệu ứng pháo hoa
+            createFireworks();
+            
+            // Đổi màu các hộp chưa mở
+            for (let i = 0; i < randomizedPrizes.length; i++) {
+                if (i !== index) {
+                    const otherBox = document.getElementById(`box-${i}`);
+                    otherBox.classList.add('disabled');
+                    otherBox.style.cursor = "not-allowed";
+                    otherBox.replaceWith(otherBox.cloneNode(true));
+                }
+            }
+            
+            // Cập nhật admin panel nếu là admin
+            if (isAdmin) {
+                updateAdminPanel();
+            }
+        }
+        
+        // Hiển thị mã QR
+        function showQRCode(index) {
+            if (!wishSubmitted) {
+                alert("Vui lòng gửi lời chúc trước khi xem mã QR!");
+                return;
+            }
+            
+            if (openedBoxIndex !== index) {
+                alert("Bạn chưa mở hộp này! Vui lòng mở hộp trước khi xem mã QR.");
+                return;
+            }
+            
+            const qrSection = document.getElementById('qrSection');
+            const prizeText = document.getElementById('prizeText');
+            
+            prizeText.textContent = `${randomizedPrizes[index].amount} VND`;
+            
+            const qrCodeElement = document.getElementById('qrCode');
+            qrCodeElement.innerHTML = `
+                <div class="qr-placeholder">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <div style="margin-top: 10px; font-weight: bold; font-size: 1.2rem;">${randomizedPrizes[index].amount} VND</div>
+                <div style="margin-top: 5px; font-size: 0.8rem;">Lì xì Tết ${new Date().getFullYear()}</div>
+                <div style="margin-top: 5px; font-size: 0.7rem; color: #666;">Người nhận: ${currentUser.name}</div>
+            `;
+            
+            qrSection.classList.add('active');
+            qrSection.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Cập nhật admin panel
+        function updateAdminPanel() {
+            const totalUsers = allUsers.length;
+            const totalWishes = allWishes.length;
+            const boxesOpened = participatedUsers.length;
+            
+            let totalMoney = 0;
+            participatedUsers.forEach(user => {
+                if (user.prize) {
+                    const amount = parseInt(user.prize.replace(/[^0-9]/g, ''));
+                    if (!isNaN(amount)) {
+                        totalMoney += amount;
+                    }
+                }
+            });
+            
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('totalWishes').textContent = totalWishes;
+            document.getElementById('boxesOpened').textContent = boxesOpened;
+            document.getElementById('totalMoney').textContent = totalMoney.toLocaleString('vi-VN') + ' VND';
+            
+            const wishesList = document.getElementById('wishesList');
+            wishesList.innerHTML = '';
+            
+            const recentWishes = allWishes.slice(-10).reverse();
+            
+            recentWishes.forEach(wish => {
+                const wishItem = document.createElement('div');
+                wishItem.className = 'wish-item';
+                wishItem.innerHTML = `
+                    <div class="wish-user">${wish.userName}</div>
+                    <div class="wish-text">${wish.wish.substring(0, 100)}${wish.wish.length > 100 ? '...' : ''}</div>
+                    <div class="wish-meta">${new Date(wish.time).toLocaleString('vi-VN')}</div>
+                `;
+                wishesList.appendChild(wishItem);
+            });
+        }
+        
+        // Tạo hiệu ứng pháo hoa
+        function createFireworks() {
+            const colors = ['#e74c3c', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * window.innerHeight;
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const size = Math.random() * 10 + 5;
+                    
+                    firework.style.left = `${x}px`;
+                    firework.style.top = `${y}px`;
+                    firework.style.width = `${size}px`;
+                    firework.style.height = `${size}px`;
+                    firework.style.backgroundColor = color;
+                    firework.style.boxShadow = `0 0 10px ${color}`;
+                    
+                    document.body.appendChild(firework);
+                    
+                    setTimeout(() => {
+                        firework.remove();
+                    }, 1000);
+                }, i * 50);
+            }
+        }
+        
+        // Hàm làm tối màu
+        function darkenColor(color, percent) {
+            const num = parseInt(color.replace("#", ""), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) - amt;
+            const G = (num >> 8 & 0x00FF) - amt;
+            const B = (num & 0x0000FF) - amt;
+            
+            return "#" + (
+                0x1000000 +
+                (R < 255 ? (R < 1 ? 0 : R) : 255) * 0x10000 +
+                (G < 255 ? (G < 1 ? 0 : G) : 255) * 0x100 +
+                (B < 255 ? (B < 1 ? 0 : B) : 255)
+            ).toString(16).slice(1);
+        }
+        
+        // Cập nhật thời gian
+        function updateTime() {
+            const now = new Date();
+            currentTime.textContent = now.toLocaleTimeString('vi-VN');
+        }
+        
+        // Khởi tạo trang web khi load
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>
